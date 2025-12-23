@@ -75,20 +75,43 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
   Widget build(BuildContext context) {
     const double glassSize = 230;
     final double screenWidth = MediaQuery.of(context).size.width;
-    final double leftOffset = (screenWidth - glassSize) / 2;
-    const double bottomOffset = 60;
+    const double buttonBottom = 14;
+    const double buttonSize = 60;
+
+    // Center is aligned with the toggle button
     final Offset center = Offset(
-      leftOffset + glassSize / 2,
-      MediaQuery.of(context).size.height - bottomOffset - glassSize / 2,
+      screenWidth / 2,
+      MediaQuery.of(context).size.height - buttonBottom - buttonSize / 2,
     );
+
+    // Visibility logic: Find top 5 icons relative to the -pi/2 position
+    List<int> sortedIndices = List.generate(_menuIcons.length, (i) => i);
+    sortedIndices.sort((a, b) {
+      double angleA =
+          (a * 2 * pi / _menuIcons.length) - (pi / 2) + _currentRotation;
+      double angleB =
+          (b * 2 * pi / _menuIcons.length) - (pi / 2) + _currentRotation;
+
+      double normA = atan2(sin(angleA), cos(angleA));
+      double normB = atan2(sin(angleB), cos(angleB));
+
+      double distA = (normA - (-pi / 2)).abs();
+      if (distA > pi) distA = (2 * pi - distA).abs();
+
+      double distB = (normB - (-pi / 2)).abs();
+      if (distB > pi) distB = (2 * pi - distB).abs();
+
+      return distA.compareTo(distB);
+    });
+    Set<int> topFive = sortedIndices.take(5).toSet();
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Glass circle background & Gesture Detector for spinning
+        // Glass Backdrop (Submerged)
         Positioned(
-          bottom: bottomOffset,
-          left: leftOffset,
+          bottom: buttonBottom + buttonSize / 2 - glassSize / 2,
+          left: screenWidth / 2 - glassSize / 2,
           child: GestureDetector(
             onPanStart: _isOpen
                 ? (details) {
@@ -102,7 +125,11 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
                       center,
                     );
                     setState(() {
-                      _currentRotation += (currentAngle - _lastAngle);
+                      double delta = currentAngle - _lastAngle;
+                      if (delta > pi) delta -= 2 * pi;
+                      if (delta < -pi) delta += 2 * pi;
+
+                      _currentRotation += delta;
                       _lastAngle = currentAngle;
                       _updateActiveIndex();
                     });
@@ -126,7 +153,7 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
               child: Opacity(
                 opacity: _isOpen ? 1.0 : 0.0,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(120),
+                  borderRadius: BorderRadius.circular(115),
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: Container(
@@ -134,7 +161,7 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
                       height: glassSize,
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(120),
+                        borderRadius: BorderRadius.circular(115),
                       ),
                     ),
                   ),
@@ -144,43 +171,55 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
           ),
         ),
 
-        // Animated Icons (Rotary Dial)
+        // Animated Icons (Rotary Arc)
         if (_isOpen)
           ...List.generate(_menuIcons.length, (index) {
             double baseAngle = (index * 2 * pi / _menuIcons.length) - (pi / 2);
             double currentAngle = baseAngle + _currentRotation;
             double radius = 85.0;
 
-            double x = leftOffset + glassSize / 2 + radius * cos(currentAngle);
-            double y =
-                MediaQuery.of(context).size.height -
-                bottomOffset -
-                glassSize / 2 +
-                radius * sin(currentAngle);
+            bool isVisible = topFive.contains(index);
 
-            bool isActive = _activeIconIndex == index;
+            // Submerged check: only show if above the bottom edge of the device
+            // and within the top 5 set for cleanliness.
+            double x = center.dx + radius * cos(currentAngle);
+            double y = center.dy + radius * sin(currentAngle);
+
+            // Normalize angle for smooth opacity falloff
+            double norm = atan2(sin(currentAngle), cos(currentAngle));
+            double distFromTop = (norm - (-pi / 2)).abs();
+            if (distFromTop > pi) distFromTop = (2 * pi - distFromTop).abs();
+
+            // Sharp visibility for top icons
+            double opacity = isVisible ? 1.0 : 0.0;
+
+            bool isActive = _activeIconIndex == index && isVisible;
 
             return Positioned(
               left: x - (isActive ? 30 : 22),
               top: y - (isActive ? 30 : 22),
-              child: IgnorePointer(
-                child: _buildRotaryTab(
-                  icon: _menuIcons[index],
-                  isActive: isActive,
+              child: Opacity(
+                opacity: _isOpen ? opacity : 0.0,
+                child: IgnorePointer(
+                  ignoring: !isVisible,
+                  child: _buildRotaryTab(
+                    icon: _menuIcons[index],
+                    isActive: isActive,
+                  ),
                 ),
               ),
             );
           }),
 
-        // Power Button (Center) - Only handles Tap
+        // Main Button Area (Bottom Center) - Stays stationary
         Positioned(
-          bottom: bottomOffset + (glassSize - 60) / 2,
-          left: leftOffset + (glassSize - 60) / 2,
+          bottom: buttonBottom,
+          left: screenWidth / 2 - buttonSize / 2,
           child: GestureDetector(
             onTap: _toggleMenu,
             child: Container(
-              width: 60,
-              height: 60,
+              width: buttonSize,
+              height: buttonSize,
               decoration: BoxDecoration(
                 color: const Color(0xFF21D3D5),
                 shape: BoxShape.circle,
@@ -211,7 +250,7 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: isActive ? Colors.white : Colors.white.withOpacity(0.6),
+        color: isActive ? Colors.white : Colors.white.withOpacity(0.9),
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
@@ -226,7 +265,7 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
       child: Icon(
         icon,
         size: size * 0.5,
-        color: isActive ? Colors.black : Colors.black.withOpacity(0.6),
+        color: isActive ? Colors.black : Colors.black.withOpacity(0.7),
       ),
     );
   }
