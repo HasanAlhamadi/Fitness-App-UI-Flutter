@@ -1,4 +1,5 @@
-import 'package:fitness_app_ui/widgets/arrow_navigation.dart';
+import 'package:fitness_app_ui/pages/daily_plan_screen.dart';
+import 'package:fitness_app_ui/widgets/HomeScreen/arrow_navigation.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
 
@@ -9,52 +10,60 @@ class DailyChallengeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEFF1F9),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// HEADER
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [_HeaderText(), ArrowNavigation()],
-          ),
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const DailyPlanScreen()),
+        );
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEFF1F9),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// HEADER
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [_HeaderText(), ArrowNavigation()],
+            ),
 
-          const SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-          /// CONTENT
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// LEFT STATS
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  StatItem(title: 'Move', value: '24/300 CAL'),
-                  SizedBox(height: 16),
-                  StatItem(title: 'Steps', value: '991'),
-                  SizedBox(height: 16),
-                  StatItem(title: 'Distance', value: '0.69 KM'),
-                ],
-              ),
-
-              const Spacer(),
-
-              /// RING CHART
-              SizedBox(
-                width: w * 0.45,
-                child: const RingChart(
-                  progress: 0.25, // 25%
+            /// CONTENT
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                /// LEFT STATS
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    StatItem(title: 'Move', value: '24/300 CAL'),
+                    SizedBox(height: 16),
+                    StatItem(title: 'Steps', value: '991'),
+                    SizedBox(height: 16),
+                    StatItem(title: 'Distance', value: '0.69 KM'),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ],
+
+                const Spacer(),
+
+                /// RING CHART
+                SizedBox(
+                  width: w * 0.45,
+                  child: const RingChart(
+                    progress: 0.25, // 25%
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

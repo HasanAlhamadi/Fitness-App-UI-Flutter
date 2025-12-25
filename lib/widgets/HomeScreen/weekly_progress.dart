@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:fitness_app_ui/widgets/arrow_navigation.dart';
+import 'package:fitness_app_ui/widgets/HomeScreen/arrow_navigation.dart';
 
 class WeeklyChallengeCard extends StatelessWidget {
   const WeeklyChallengeCard({super.key});
