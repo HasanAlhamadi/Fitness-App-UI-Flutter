@@ -1,3 +1,4 @@
+import 'package:fitness_app_ui/pages/training_screen.dart';
 import 'package:flutter/material.dart';
 
 class ExerciseCard extends StatelessWidget {
@@ -15,10 +16,18 @@ class ExerciseCard extends StatelessWidget {
         final cardHeight = maxWidth * (236 / 353);
 
         return Center(
-          child: SizedBox(
-            width: maxWidth,
-            height: cardHeight,
-            child: _ExerciseCardBody(height: cardHeight),
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const TrainingScreen()),
+              );
+            },
+            child: SizedBox(
+              width: maxWidth,
+              height: cardHeight,
+              child: _ExerciseCardBody(height: cardHeight),
+            ),
           ),
         );
       },
