@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../controllers/workout_controller.dart';
+import '../../models/models.dart';
 
 class TopBar extends StatelessWidget {
+  final WorkoutController controller;
+
+  const TopBar({super.key, required this.controller});
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -9,7 +15,7 @@ class TopBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           /// Back Button
-          _SquareButton(
+          _AnimatedSquareButton(
             icon: Icons.arrow_back_ios_new,
             onTap: () => Navigator.pop(context),
           ),
@@ -20,39 +26,70 @@ class TopBar extends StatelessWidget {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
 
-          /// Right Action (pause / options)
-          _SquareButton(icon: Icons.more_horiz, onTap: () {}),
+          /// Right Action (pause / resume)
+          _AnimatedSquareButton(
+            icon: controller.status == WorkoutStatus.paused
+                ? Icons.play_arrow
+                : Icons.pause,
+            onTap: () => controller.pauseResume(),
+          ),
         ],
       ),
     );
   }
 }
 
-class _SquareButton extends StatelessWidget {
+class _AnimatedSquareButton extends StatefulWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _SquareButton({required this.icon, required this.onTap});
+  const _AnimatedSquareButton({required this.icon, required this.onTap});
+
+  @override
+  State<_AnimatedSquareButton> createState() => _AnimatedSquareButtonState();
+}
+
+class _AnimatedSquareButtonState extends State<_AnimatedSquareButton> {
+  double _scale = 1.0;
+
+  void _onTapDown(TapDownDetails details) {
+    setState(() => _scale = 0.9);
+  }
+
+  void _onTapUp(TapUpDetails details) {
+    setState(() => _scale = 1.0);
+    widget.onTap();
+  }
+
+  void _onTapCancel() {
+    setState(() => _scale = 1.0);
+  }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.fromRGBO(255, 255, 255, 0.9),
-              Color.fromRGBO(255, 255, 255, 0.8),
+      onTapDown: _onTapDown,
+      onTapUp: _onTapUp,
+      onTapCancel: _onTapCancel,
+      child: AnimatedScale(
+        scale: _scale,
+        duration: const Duration(milliseconds: 100),
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: Colors.grey.shade100,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
             ],
           ),
+          child: Icon(widget.icon, size: 18, color: Colors.black),
         ),
-        child: Icon(icon, size: 18, color: Colors.black),
       ),
     );
   }

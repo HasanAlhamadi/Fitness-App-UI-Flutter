@@ -1,42 +1,51 @@
 import 'package:flutter/material.dart';
+import '../../models/models.dart';
 
 class NextExercisesList extends StatelessWidget {
+  final List<Exercise> exercises;
+
+  const NextExercisesList({super.key, required this.exercises});
+
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      children: const [
-        Text(
-          'Next Exercise',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+    if (exercises.isEmpty) {
+      return const Center(
+        child: Text(
+          'No upcoming exercises',
+          style: TextStyle(color: Colors.grey),
         ),
-        SizedBox(height: 16),
-        _PreviewExercise(
-          image: 'assets/hero-section.png',
-          title: 'Build Your Strength',
-          subtitle: 'New Biceps and Abs Training',
-        ),
-        SizedBox(height: 16),
-        _PreviewExercise(
-          image: 'assets/hero-section.png',
-          title: 'Cardio Blast',
-          subtitle: 'Fat Burn Session',
-        ),
-      ],
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      itemCount: exercises.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        final exercise = exercises[index];
+        if (index == 0) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Next Exercise',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 16),
+              _PreviewExercise(exercise: exercise),
+            ],
+          );
+        }
+        return _PreviewExercise(exercise: exercise);
+      },
     );
   }
 }
 
 class _PreviewExercise extends StatelessWidget {
-  final String image;
-  final String title;
-  final String subtitle;
+  final Exercise exercise;
 
-  const _PreviewExercise({
-    required this.image,
-    required this.title,
-    required this.subtitle,
-  });
+  const _PreviewExercise({required this.exercise});
 
   @override
   Widget build(BuildContext context) {
@@ -45,15 +54,21 @@ class _PreviewExercise extends StatelessWidget {
         Column(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.only(
+              borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(30),
                 topRight: Radius.circular(30),
               ),
               child: Image.asset(
-                image,
-                height: 238,
+                exercise.imageAsset,
+                height: 180,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  height: 180,
+                  width: double.infinity,
+                  color: Colors.grey.shade200,
+                  child: const Icon(Icons.image_not_supported, size: 40),
+                ),
               ),
             ),
             Container(
@@ -68,13 +83,18 @@ class _PreviewExercise extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    title,
+                    exercise.title,
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Text(subtitle, style: const TextStyle(fontSize: 13)),
+                  Text(
+                    exercise.isRest
+                        ? 'Rest Period'
+                        : '${exercise.durationSeconds} Seconds Training',
+                    style: const TextStyle(fontSize: 13, color: Colors.grey),
+                  ),
                 ],
               ),
             ),
@@ -82,11 +102,11 @@ class _PreviewExercise extends StatelessWidget {
         ),
         Positioned(
           right: 16,
-          top: 210,
-          child: CircleAvatar(
+          top: 155,
+          child: const CircleAvatar(
             radius: 22,
             backgroundColor: Colors.white,
-            child: const Icon(Icons.play_arrow),
+            child: Icon(Icons.play_arrow, color: Color(0xFF1732A4)),
           ),
         ),
       ],

@@ -25,24 +25,43 @@ class WeeklyProgressWidget extends StatelessWidget {
                   color: Colors.black,
                 ),
               ),
-              ArrowNavigation(),
+              ArrowNavigation(
+                onPrevious: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Previous week (static)')),
+                  );
+                },
+                onNext: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Next week (static)')),
+                  );
+                },
+              ),
             ],
           ),
 
           const SizedBox(height: 16),
 
           /// WEEK DAYS
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              DayProgressItem(day: 'Sun', value: '7', progress: 0.7),
-              DayProgressItem(day: 'Mon', value: '8', progress: 0.8),
-              DayProgressItem(day: 'Tue', value: '6', progress: 0.6),
-              DayProgressItem(day: 'Wed', value: '9', progress: 0.9),
-              DayProgressItem(day: 'Thu', value: '5', progress: 0.5),
-              DayProgressItem(day: 'Fri', value: '8', progress: 0.8),
-              DayProgressItem(day: 'Sat', value: '10', progress: 1.0),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: const [
+                DayProgressItem(day: 'Sun', value: '7', progress: 0.7),
+                SizedBox(width: 12),
+                DayProgressItem(day: 'Mon', value: '8', progress: 0.8),
+                SizedBox(width: 12),
+                DayProgressItem(day: 'Tue', value: '6', progress: 0.6),
+                SizedBox(width: 12),
+                DayProgressItem(day: 'Wed', value: '9', progress: 0.9),
+                SizedBox(width: 12),
+                DayProgressItem(day: 'Thu', value: '5', progress: 0.5),
+                SizedBox(width: 12),
+                DayProgressItem(day: 'Fri', value: '8', progress: 0.8),
+                SizedBox(width: 12),
+                DayProgressItem(day: 'Sat', value: '10', progress: 1.0),
+              ],
+            ),
           ),
         ],
       ),

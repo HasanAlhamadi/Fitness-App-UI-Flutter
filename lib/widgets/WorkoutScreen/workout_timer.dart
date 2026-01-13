@@ -1,27 +1,56 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
+import '../../controllers/workout_controller.dart';
 
 class WorkoutTimer extends StatelessWidget {
-  final int minutes;
-  final int seconds;
+  final WorkoutController controller;
 
-  const WorkoutTimer({super.key, required this.minutes, required this.seconds});
+  const WorkoutTimer({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
+    final minutes = controller.remainingSeconds ~/ 60;
+    final seconds = controller.remainingSeconds % 60;
+    final progress = controller.progress;
+
+    // Color logic: blue -> orange -> red for last 10 seconds
+    Color arcColor = const Color(0xFF1732A4);
+    if (controller.remainingSeconds <= 10 && controller.remainingSeconds > 5) {
+      arcColor = Colors.orange;
+    } else if (controller.remainingSeconds <= 5) {
+      arcColor = Colors.red;
+    }
+
     return SizedBox(
-      height: 160, // ✅ section height
+      height: 160,
       width: double.infinity,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
-          /// Half Arc
-          CustomPaint(painter: TimerHalfArcPainter(), size: Size.infinite),
+          /// Background Arc (Grey)
+          CustomPaint(
+            painter: TimerHalfArcPainter(
+              progress: 1.0,
+              color: Colors.grey.withOpacity(0.2),
+            ),
+            size: Size.infinite,
+          ),
 
-          /// Time (manually positioned)
+          /// Progress Arc (Dynamic)
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: progress),
+            duration: const Duration(milliseconds: 500),
+            builder: (context, value, child) {
+              return CustomPaint(
+                painter: TimerHalfArcPainter(progress: value, color: arcColor),
+                size: Size.infinite,
+              );
+            },
+          ),
+
+          /// Time
           Positioned(
-            bottom: 1, // 🔥 KEY VALUE (adjust 28–36 if needed)
+            bottom: 1,
             left: 0,
             right: 0,
             child: Row(
@@ -58,49 +87,33 @@ class WorkoutTimer extends StatelessWidget {
 }
 
 class TimerHalfArcPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+
+  TimerHalfArcPainter({required this.progress, required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF1732A4)
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 12
       ..strokeCap = StrokeCap.round;
 
-    final center = Offset(
-      size.width / 2,
-      size.height, // bottom-aligned half arc
-    );
+    final center = Offset(size.width / 2, size.height);
 
     final radius = size.height - 20;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       pi,
-      pi,
+      pi * progress,
       false,
       paint,
     );
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
-}
-
-class TimerRingPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF1732A4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 14.08
-      ..strokeCap = StrokeCap.butt;
-
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width / 2) - paint.strokeWidth / 2;
-
-    canvas.drawCircle(center, radius, paint);
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(TimerHalfArcPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

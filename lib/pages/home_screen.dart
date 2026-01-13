@@ -14,21 +14,26 @@ class HomeScreen extends StatelessWidget {
       body: Stack(
         children: [
           SafeArea(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    ProfileHeader(),
-                    SizedBox(height: 20),
-                    WeeklyProgressWidget(),
-                    SizedBox(height: 20),
-                    DailyChallengeCard(),
-                    SizedBox(height: 20),
-                    WeeklyChallengeCard(),
-                    SizedBox(height: 100), // Space for the floating menu
-                    // 🔽 next sections of home page here
-                  ],
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: const [
+                        ProfileHeader(),
+                        SizedBox(height: 20),
+                        WeeklyProgressWidget(),
+                        SizedBox(height: 20),
+                        DailyChallengeCard(),
+                        SizedBox(height: 20),
+                        WeeklyChallengeCard(),
+                        SizedBox(height: 100), // Space for the floating menu
+                        // next sections of home page here
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 class ArrowNavigation extends StatelessWidget {
-  const ArrowNavigation({super.key});
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  const ArrowNavigation({super.key, this.onPrevious, this.onNext});
 
   @override
   Widget build(BuildContext context) {
@@ -14,14 +17,14 @@ class ArrowNavigation extends StatelessWidget {
           Positioned(
             left: 0,
             top: 0,
-            child: _NavCircle(icon: Icons.chevron_left, onTap: () {}),
+            child: _NavCircle(icon: Icons.chevron_left, onTap: onPrevious),
           ),
 
           /// RIGHT CIRCLE
           Positioned(
             right: 0,
             top: 0,
-            child: _NavCircle(icon: Icons.chevron_right, onTap: () {}),
+            child: _NavCircle(icon: Icons.chevron_right, onTap: onNext),
           ),
 
           /// CENTER RECTANGLE (Connector)
@@ -45,7 +48,7 @@ class ArrowNavigation extends StatelessWidget {
 
 class _NavCircle extends StatelessWidget {
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _NavCircle({required this.icon, required this.onTap});
 
@@ -56,12 +59,18 @@ class _NavCircle extends StatelessWidget {
       child: Container(
         width: 44,
         height: 44,
-        decoration: const BoxDecoration(
-          color: Color.fromRGBO(36, 216, 218, 1),
+        decoration: BoxDecoration(
+          color: onTap == null
+              ? const Color.fromRGBO(36, 216, 218, 0.35)
+              : const Color.fromRGBO(36, 216, 218, 1),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: Icon(icon, size: 20, color: Colors.black),
+        child: Icon(
+          icon,
+          size: 20,
+          color: onTap == null ? Colors.black.withOpacity(0.4) : Colors.black,
+        ),
       ),
     );
   }

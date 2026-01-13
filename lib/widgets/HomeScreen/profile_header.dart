@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:fitness_app_ui/app_page_route.dart';
+import 'package:fitness_app_ui/pages/placeholder_screen.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({super.key});
@@ -83,7 +85,14 @@ class ProfileHeader extends StatelessWidget {
                 color: Colors.black,
               ),
               onPressed: () {
-                // notification action
+                Navigator.of(context).push(
+                  AppPageRoute(
+                    builder: (_) => const PlaceholderScreen(
+                      title: 'Notifications',
+                      icon: Icons.notifications_rounded,
+                    ),
+                  ),
+                );
               },
             ),
           ),

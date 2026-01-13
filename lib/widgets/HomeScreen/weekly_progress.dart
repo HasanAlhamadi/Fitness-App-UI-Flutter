@@ -26,7 +26,7 @@ class WeeklyChallengeCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(child: _WeeklyHeaderText()),
-              ArrowNavigation(),
+              ArrowNavigation(onPrevious: () {}, onNext: () {}),
             ],
           ),
 
@@ -72,28 +72,6 @@ class WeeklyChallengeCard extends StatelessWidget {
                     width: barWidth,
                     height: 20,
                     progressPercent: progress2,
-                  ),
-
-                  // Arrow 1
-                  Positioned(
-                    left: barWidth * progress1 - 4,
-                    top: -40,
-                    child: SizedBox(
-                      width: 8,
-                      height: 40,
-                      child: CustomPaint(painter: _ArrowPainter()),
-                    ),
-                  ),
-
-                  // Arrow 2
-                  Positioned(
-                    left: barWidth * progress2 - 4,
-                    top: -40,
-                    child: SizedBox(
-                      width: 8,
-                      height: 40,
-                      child: CustomPaint(painter: _ArrowPainter()),
-                    ),
                   ),
                 ],
               );

@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:fitness_app_ui/app_page_route.dart';
+import 'package:fitness_app_ui/pages/placeholder_screen.dart';
 
 class FloatingGlassMenu extends StatefulWidget {
   const FloatingGlassMenu({super.key});
@@ -35,6 +37,35 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
+    );
+  }
+
+  void _onMenuTap(int index) {
+    if (index == 0) {
+      _toggleMenu();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Home')));
+      return;
+    }
+
+    final icon = _menuIcons[index];
+    final title = switch (icon) {
+      Icons.message_rounded => 'Messages',
+      Icons.search_rounded => 'Search',
+      Icons.favorite_rounded => 'Favorites',
+      Icons.settings_rounded => 'Settings',
+      Icons.camera_alt_rounded => 'Camera',
+      Icons.person_rounded => 'Profile',
+      Icons.notifications_rounded => 'Notifications',
+      _ => 'Menu',
+    };
+
+    _toggleMenu();
+    Navigator.of(context).push(
+      AppPageRoute(
+        builder: (_) => PlaceholderScreen(title: title, icon: icon),
+      ),
     );
   }
 
@@ -205,6 +236,7 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
                   child: _buildRotaryTab(
                     icon: _menuIcons[index],
                     isActive: isActive,
+                    onTap: () => _onMenuTap(index),
                   ),
                 ),
               ),
@@ -243,29 +275,36 @@ class _FloatingGlassMenuState extends State<FloatingGlassMenu>
     );
   }
 
-  Widget _buildRotaryTab({required IconData icon, required bool isActive}) {
+  Widget _buildRotaryTab({
+    required IconData icon,
+    required bool isActive,
+    required VoidCallback onTap,
+  }) {
     double size = isActive ? 60 : 44;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: isActive ? Colors.white : Colors.white.withOpacity(0.9),
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: isActive
-                ? Colors.cyan.withOpacity(0.3)
-                : Colors.black.withOpacity(0.1),
-            blurRadius: isActive ? 15 : 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Icon(
-        icon,
-        size: size * 0.5,
-        color: isActive ? Colors.black : Colors.black.withOpacity(0.7),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: isActive ? Colors.white : Colors.white.withOpacity(0.9),
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: isActive
+                  ? Colors.cyan.withOpacity(0.3)
+                  : Colors.black.withOpacity(0.1),
+              blurRadius: isActive ? 15 : 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Icon(
+          icon,
+          size: size * 0.5,
+          color: isActive ? Colors.black : Colors.black.withOpacity(0.7),
+        ),
       ),
     );
   }
